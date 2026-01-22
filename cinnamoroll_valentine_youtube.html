@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinnamoroll Valentine's</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: #F0FFFF;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.7;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+        }
+
+        .cloud1 { width:100px;height:40px;top:10%;left:10%; }
+        .cloud2 { width:120px;height:45px;top:60%;right:15%;animation-delay:5s; }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .container {
+            background: rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 500px;
+            z-index: 10;
+            border: 3px solid #ffc0e5;
+        }
+
+        h1 {
+            color: #ff69b4;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+        }
+
+        .cinnamoroll-img {
+            width: 250px;
+            margin: 20px 0;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #ff69b4, #ff8dc7);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .no-button {
+            background: linear-gradient(135deg, #b3d9ff, #99ccff);
+        }
+
+        .hidden { display:none; }
+
+        .music-control {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(179,217,255,0.3);
+            border-radius: 15px;
+        }
+
+        .music-control button {
+            font-size: 1.5em;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+            top: -50px;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="question-screen">
+        <h1>Will you be my Valentine?</h1>
+        <img src="https://media1.tenor.com/m/3HCe5jFVKp8AAAAd/cinnamoroll-cinnamoroll-sanrio-character.gif" class="cinnamoroll-img">
+        <div class="button-container">
+            <button class="button" onclick="handleYes()">Yes</button>
+            <button class="button no-button" id="no-button" onclick="handleNo()">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen" class="hidden">
+        <h1>YAYYY!</h1>
+        <img src="https://media.tenor.com/1z09XoEOnccAAAAj/cinnamoroll-sanrio.gif" class="cinnamoroll-img">
+    </div>
+
+    <div class="music-control">
+        <p>Tip Toe - HYBS</p>
+        <button onclick="playMusic()">▶️</button>
+        <button onclick="pauseMusic()">⏸️</button>
+        <input type="range" min="0" max="100" value="50" id="volumeSlider" oninput="changeVolume()">
+    </div>
+</div>
+
+<div id="yt-player"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+let player;
+let noClickCount = 0;
+const noMessages = ["Are you sure?","Are you sure 100%?","Are you sure 1000%?"];
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('yt-player', {
+        height:'0', width:'0',
+        videoId:'wtUaW2HEsCY',
+        playerVars:{ autoplay:0, controls:0, loop:1, playlist:'wtUaW2HEsCY' }
+    });
+}
+
+function playMusic(){ player.playVideo(); }
+function pauseMusic(){ player.pauseVideo(); }
+function changeVolume(){ player.setVolume(volumeSlider.value); }
+
+function handleNo(){
+    const btn=document.getElementById('no-button');
+    if(noClickCount<noMessages.length){
+        btn.textContent=noMessages[noClickCount++];
+    } else {
+        btn.textContent='Yes';
+        btn.className='button';
+        btn.onclick=handleYes;
+    }
+}
+
+function handleYes(){
+    document.getElementById('question-screen').classList.add('hidden');
+    document.getElementById('success-screen').classList.remove('hidden');
+    playMusic();
+    createFlowers();
+    setInterval(createFlowers,2000);
+}
+
+function createFlowers(){
+    for(let i=0;i<8;i++){
+        const f=document.createElement('div');
+        f.className='flower';
+        f.textContent='🌹';
+        f.style.left=Math.random()*100+'%';
+        f.style.animationDuration=(Math.random()*3+3)+'s';
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),6000);
+    }
+}
+</script>
+
+</body>
+</html>
